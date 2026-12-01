@@ -1,6 +1,5 @@
 import 'server-only';
 import type { Concessionaire } from '@/types/concessionaires';
-import type { Coupon, CouponInput } from '@/types/coupons';
 import type { Customer, CustomerInput } from '@/types/customers';
 import type { Order, OrderInput } from '@/types/orders';
 import type { PaymentLink, PaymentLinkInput } from '@/types/paymentLinks';
@@ -12,13 +11,6 @@ export const customersService = createCrudService<Customer, CustomerInput>(
   () => getDb().customers,
   (input) => ({ ...input, createdAt: nowIso().slice(0, 10) }),
   'cli',
-);
-
-/** Coupons: codes are stored upper-case and start unused. */
-export const couponsService = createCrudService<Coupon, CouponInput>(
-  () => getDb().coupons,
-  (input) => ({ ...input, code: input.code.trim().toUpperCase(), uses: 0, createdAt: nowIso() }),
-  'cup',
 );
 
 export const ordersService = createCrudService<Order, OrderInput>(

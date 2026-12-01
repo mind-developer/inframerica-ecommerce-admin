@@ -2,7 +2,7 @@
 
 import { refresh } from 'next/cache';
 import { adminMutation } from '@/features/auth/server';
-import { couponsService } from '@/services/commerce.service';
+import { couponsService } from '@/services/coupons.service';
 import { createPasswordLink, mailPasswordLink, removeCustomer, updateCustomer } from '@/services/customers.service';
 import type { ActionResult } from '@/types/common';
 import type { Coupon } from '@/types/coupons';
@@ -40,7 +40,7 @@ export async function generatePasswordLink(id: string): Promise<ActionResult<str
   return adminMutation('customers', [], () => createPasswordLink(id));
 }
 
-/** Creates a coupon only this customer can use (the e-mail is simulated). */
+/** Creates a coupon only this customer can use (the e-mail is simulated). The API refuses a repeated code. */
 export async function createTargetedCoupon(
   customerId: string,
   customerName: string,
@@ -48,8 +48,6 @@ export async function createTargetedCoupon(
 ): Promise<ActionResult<Coupon>> {
   const parsed = targetedCouponSchema.safeParse(values);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'Dados inválidos');
-  if ((await couponsService.list()).some((c) => c.code === parsed.data.code))
-    return fail('Já existe um cupom com este código');
   return adminMutation(
     'customers',
     ['coupons'],

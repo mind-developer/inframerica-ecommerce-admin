@@ -1,7 +1,7 @@
 'use server';
 
 import { adminMutation } from '@/features/auth/server';
-import { couponsService } from '@/services/commerce.service';
+import { couponsService } from '@/services/coupons.service';
 import type { ActionResult } from '@/types/common';
 import type { CouponInput } from '@/types/coupons';
 import { couponSchema, type CouponFormValues } from '../schemas/couponSchema';
@@ -11,8 +11,6 @@ export async function saveCoupon(id: string | null, values: CouponFormValues): P
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? 'Dados inválidos' };
   const { validUntil, customerId, ...rest } = parsed.data;
   const input: CouponInput = { ...rest, validUntil: validUntil || null, customerId: customerId || null };
-  const taken = (await couponsService.list()).some((c) => c.code === input.code && c.id !== id);
-  if (taken) return { ok: false, error: 'Já existe um cupom com este código' };
   return adminMutation(
     'coupons',
     ['coupons'],

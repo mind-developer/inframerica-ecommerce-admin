@@ -19,6 +19,9 @@ export function listCustomers({ q, tag, page }: { q: string; tag: BillingTag | n
   return adminRead<Page<Customer>>(`/admin/customers${query.size ? `?${query}` : ''}`);
 }
 
+/** Customers to pick from in a select (the newest 100; the API caps a page there). */
+export const listCustomerOptions = async () => (await adminRead<Page<Customer>>('/admin/customers?pageSize=100')).items;
+
 /** One customer, for `?id=` links that may point off the current page. */
 export const getCustomer = (id: string) => adminFind<Customer>(`/admin/customers/${encodeURIComponent(id)}`);
 

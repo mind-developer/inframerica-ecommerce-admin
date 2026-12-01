@@ -1,12 +1,5 @@
 import 'server-only';
-import { cacheLife, cacheTag } from 'next/cache';
-import { CACHE_TAGS } from '@/constants/cacheTags';
-import { couponsService } from '@/services/commerce.service';
+import { couponsService } from '@/services/coupons.service';
 
-/** Uses change at every checkout on the store: short cache. */
-export async function getCoupons() {
-  'use cache';
-  cacheTag(CACHE_TAGS.coupons);
-  cacheLife('minutes');
-  return couponsService.list();
-}
+/** Every coupon. Read per request: it needs the admin's API token. */
+export const getCoupons = () => couponsService.list();

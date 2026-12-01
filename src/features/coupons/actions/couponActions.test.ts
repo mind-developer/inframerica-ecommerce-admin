@@ -1,4 +1,4 @@
-import { couponsService } from '@/services/commerce.service';
+import { couponsService } from '@/services/coupons.service';
 import { resetDb } from '@/services/mock/db';
 import { cookieJar } from '@/test/cookieJar';
 import { signInAs } from '@/test/session';
