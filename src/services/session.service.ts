@@ -7,6 +7,7 @@ import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { connection } from 'next/server';
+import { BASE_PATH } from '@/constants/basePath';
 import { API_TOKEN_COOKIE, SESSION_COOKIE } from '@/constants/session';
 import { secureCookies } from '@/utils/secureCookies';
 
@@ -52,7 +53,8 @@ export async function startSession(userId: string, apiToken: string): Promise<vo
     httpOnly: true,
     sameSite: 'lax',
     secure: secureCookies(),
-    path: '/',
+    // Only the admin's paths: the storefront on the same domain never receives them.
+    path: BASE_PATH,
     maxAge: MAX_AGE_SECONDS,
   } as const;
   jar.set(SESSION_COOKIE, signSession(userId, expiresAt), options);
@@ -61,6 +63,6 @@ export async function startSession(userId: string, apiToken: string): Promise<vo
 
 export async function endSession(): Promise<void> {
   const jar = await cookies();
-  jar.delete(SESSION_COOKIE);
-  jar.delete(API_TOKEN_COOKIE);
+  jar.delete({ name: SESSION_COOKIE, path: BASE_PATH });
+  jar.delete({ name: API_TOKEN_COOKIE, path: BASE_PATH });
 }

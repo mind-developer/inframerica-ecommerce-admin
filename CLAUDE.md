@@ -21,7 +21,7 @@ The storefront is a separate app: `../inframerica-ecommerce`. Visual and behavio
 
 ## Commands
 
-`pnpm dev` (port 3001 via `.claude/launch.json`) · `pnpm build` · `pnpm typecheck` · `pnpm lint` · `pnpm format` · `pnpm test` / `pnpm test:watch`
+`pnpm dev` (port 3001 via `.claude/launch.json`; served under `/admin`, the `basePath`, so links, redirects and cookie paths stay app-relative) · `pnpm build` · `pnpm typecheck` · `pnpm lint` · `pnpm format` · `pnpm test` / `pnpm test:watch`
 
 Sign-in needs the API running (`../inframerica-ecommerce-api`, port 3333). Demo admin (API seed): `admin@inframerica.com` / `123456`. Sign-in is done by the API: **Microsoft Entra ID** (`/auth/entra/start` and `/auth/entra/callback`, `features/auth/routes`; the attempt lives in an httpOnly cookie, so only the browser that started can finish) and, while `ADMIN_PASSWORD_LOGIN` is on there, e-mail/password. The page offers what `GET /auth/admin/methods` says. Only people added in Usuários get in; profiles are ours, never Entra's.
 

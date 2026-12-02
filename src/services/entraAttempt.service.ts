@@ -4,6 +4,7 @@
  */
 import 'server-only';
 import { cookies } from 'next/headers';
+import { BASE_PATH } from '@/constants/basePath';
 import { ENTRA_COOKIE } from '@/constants/session';
 import { secureCookies } from '@/utils/secureCookies';
 
@@ -14,7 +15,7 @@ export interface EntraAttempt {
   redirectTo: string;
 }
 
-const PATH = '/auth/entra';
+const PATH = `${BASE_PATH}/auth/entra`;
 const MAX_AGE_SECONDS = 10 * 60;
 
 export async function keepEntraAttempt(attempt: EntraAttempt): Promise<void> {

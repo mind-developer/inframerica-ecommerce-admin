@@ -9,7 +9,7 @@ Ported from the front-end prototype (`remix-of-infra-america-skypass`). The stor
 ```bash
 pnpm install
 cp .env.example .env.local   # optional in development
-pnpm dev --port 3001          # http://localhost:3001
+pnpm dev --port 3001          # http://localhost:3001/admin (basePath)
 ```
 
 Sign-in needs the API running ([`inframerica-ecommerce-api`](https://github.com/mind-developer/inframerica-ecommerce-api), `pnpm dev` on port 3333). Demo admin `admin@inframerica.com` / `123456` (API seed). Data not yet in the API is an in-memory mock on the server, reset on restart.
@@ -31,6 +31,8 @@ Bring the API up first (`inframerica-ecommerce-api`, `compose.hml.yml`): it need
 
 1. `cp .env.hml.example .env.hml` and fill it in (never commit it).
 2. `docker compose -f compose.hml.yml --env-file .env.hml up -d --build`. The image uses `output: 'standalone'`.
+
+The admin is served under `/admin` (`basePath`), next to the storefront on the same domain; nginx sends `/admin` to port 3001 (`infra/nginx` in the API repo).
 
 `NEXT_PUBLIC_STOREFRONT_URL` is read at build time: rebuild (`--build`) after changing it.
 

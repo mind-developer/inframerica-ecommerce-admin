@@ -1,5 +1,6 @@
 'use client';
 
+import { BASE_PATH } from '@/constants/basePath';
 import { Download } from 'lucide-react';
 import { useMemo } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -18,7 +19,7 @@ export function ExportReportButton({ orders, lookups }: { orders: Order[]; looku
       customerOf: lookups.customerOf,
       coursesOfOrder: lookups.coursesOf,
       studentsOfOrder: lookups.studentsOf,
-      origin: window.location.origin,
+      origin: window.location.origin + BASE_PATH,
       syntheticRows,
     });
     downloadCsv(`relatorio-pedidos-${new Date().toISOString().slice(0, 10)}.csv`, csv);
