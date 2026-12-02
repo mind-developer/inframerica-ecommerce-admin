@@ -27,10 +27,10 @@ Sign-in needs the API running ([`inframerica-ecommerce-api`](https://github.com/
 
 ## Homologation (Docker)
 
-Bring the API up first (`inframerica-ecommerce-api`, `compose.hml.yml`): it needs the shared `inframerica` Docker network. Then (port 3001):
+Bring the API up first (`inframerica-ecommerce-api`, `infra/compose.hml.yml`): it needs the shared `inframerica` Docker network. Then (port 3001):
 
 1. `cp .env.hml.example .env.hml` and fill it in (never commit it).
-2. `docker compose -f compose.hml.yml --env-file .env.hml up -d --build`. The image uses `output: 'standalone'`.
+2. `docker compose -f infra/compose.hml.yml --env-file .env.hml up -d --build`. The image uses `output: 'standalone'`.
 
 The admin is served under `/admin` (`basePath`), next to the storefront on the same domain; nginx sends `/admin` to port 3001 (`infra/nginx` in the API repo).
 

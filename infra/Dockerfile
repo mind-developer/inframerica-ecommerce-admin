@@ -1,4 +1,4 @@
-# Production image (admin). Build: docker build -t inframerica-admin .
+# Production image (admin). Build (from the repo root): docker build -f infra/Dockerfile -t inframerica-admin .
 # Runtime config comes only from environment variables; no .env file is copied.
 
 FROM node:26-slim AS build

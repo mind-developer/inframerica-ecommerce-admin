@@ -1,18 +1,19 @@
-# Homologation (hml) on the client's server. Needs the API stack up (inframerica-ecommerce-api/compose.hml.yml),
+# Homologation (hml) on the client's server. Needs the API stack up (inframerica-ecommerce-api/infra/compose.hml.yml),
 # which creates nothing itself: the shared network is created once with `docker network create inframerica`.
-# Config: copy .env.hml.example to .env.hml on the server and fill it in (never commit it).
+# Run from the repo root. Config: copy .env.hml.example to .env.hml (repo root) on the server and fill it in (never commit it).
 #
-#   docker compose -f compose.hml.yml --env-file .env.hml up -d --build
+#   docker compose -f infra/compose.hml.yml --env-file .env.hml up -d --build
 name: inframerica-admin-hml
 
 services:
   admin:
     build:
-      context: .
+      context: ..
+      dockerfile: infra/Dockerfile
       args:
         NEXT_PUBLIC_STOREFRONT_URL: ${NEXT_PUBLIC_STOREFRONT_URL:-http://localhost:3000}
     image: inframerica-admin:hml
-    env_file: .env.hml
+    env_file: ../.env.hml
     ports:
       - '127.0.0.1:3001:3001' # only nginx (same host) and SSH tunnels reach it
     restart: unless-stopped
