@@ -11,7 +11,7 @@ const button = () => screen.queryByRole('link', { name: 'Entrar com Microsoft' }
 describe('LoginOptions', () => {
   it('offers only what is on', () => {
     const { unmount } = show(true, false);
-    expect(button()).toHaveAttribute('href', '/auth/entra/start');
+    expect(button()).toHaveAttribute('href', '/admin/auth/entra/start');
     expect(screen.queryByPlaceholderText('Senha')).toBeNull();
     unmount();
     show(false, true);
@@ -21,7 +21,7 @@ describe('LoginOptions', () => {
 
   it('keeps the page the admin was heading to', () => {
     show(true, true, '?redirect=/clientes?id=7');
-    expect(button()).toHaveAttribute('href', '/auth/entra/start?redirect=%2Fclientes%3Fid%3D7');
+    expect(button()).toHaveAttribute('href', '/admin/auth/entra/start?redirect=%2Fclientes%3Fid%3D7');
   });
 
   it('explains a refused sign-in, and ignores unknown codes', () => {
