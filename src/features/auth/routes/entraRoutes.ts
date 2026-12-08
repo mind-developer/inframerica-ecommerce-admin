@@ -1,6 +1,7 @@
 import 'server-only';
 import type { Route } from 'next';
 import { redirect } from 'next/navigation';
+import { BASE_PATH } from '@/constants/basePath';
 import { finishEntraSignIn, startEntraSignIn } from '@/services/adminAuth.service';
 import { ApiUnavailableError } from '@/services/api/apiClient';
 import { keepEntraAttempt, takeEntraAttempt } from '@/services/entraAttempt.service';
@@ -8,10 +9,13 @@ import { startSession } from '@/services/session.service';
 import { fromApiStatus, type EntraError } from '../utils/entraErrors';
 import { safeRedirect } from '../utils/safeRedirect';
 
+/** Route handlers' redirects don't get the base path from Next (pages and actions do): add it here. */
+const toAdmin = (path: string) => redirect(`${BASE_PATH}${path}` as Route);
+
 const backToLogin = (error: EntraError, redirectTo = '/') => {
   const query = new URLSearchParams({ erro: error });
   if (redirectTo !== '/') query.set('redirect', redirectTo);
-  return redirect(`/login?${query}` as Route);
+  return toAdmin(`/login?${query}`);
 };
 
 /** null when the API can't be reached; anything unexpected still throws. */
@@ -47,5 +51,5 @@ export async function entraCallback(request: Request): Promise<Response> {
   if (result === 'unavailable') return backToLogin('indisponivel', redirectTo);
   if ('refused' in result) return backToLogin(fromApiStatus(result.refused), redirectTo);
   await startSession(result.user.id, result.accessToken);
-  return redirect(redirectTo as Route);
+  return toAdmin(redirectTo);
 }

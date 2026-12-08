@@ -40,7 +40,7 @@ const back = (query: string) => went(entraCallback(new Request(`http://0.0.0.0:3
 describe('Microsoft sign-in routes', () => {
   it('goes to Microsoft, then signs in and returns to the page', async () => {
     expect(await start('?redirect=/clientes?id=7')).toBe('https://login.test/a');
-    expect(await back('?code=c1&state=s1')).toBe('/clientes?id=7');
+    expect(await back('?code=c1&state=s1')).toBe('/admin/clientes?id=7');
     expect(calls[1]!.body).toEqual({ code: 'c1', state: 's1', nonce: 'n1', codeVerifier: 'v1' });
     expect(await getSessionUserId()).toBe('usr-0');
     expect(cookieJar.get(API_TOKEN_COOKIE)?.value).toBe('adm-token');
@@ -49,20 +49,20 @@ describe('Microsoft sign-in routes', () => {
 
   it('never goes to another site afterwards', async () => {
     await start('?redirect=//evil.com');
-    expect(await back('?code=c&state=s1')).toBe('/');
+    expect(await back('?code=c&state=s1')).toBe('/admin/');
   });
 
   it('only finishes what this browser started, once', async () => {
-    expect(await back('?code=c&state=s1')).toBe('/login?erro=expirado');
+    expect(await back('?code=c&state=s1')).toBe('/admin/login?erro=expirado');
     await start();
-    expect(await back('?code=c&state=other')).toBe('/login?erro=expirado');
-    expect(await back('?code=c&state=s1')).toBe('/login?erro=expirado');
+    expect(await back('?code=c&state=other')).toBe('/admin/login?erro=expirado');
+    expect(await back('?code=c&state=s1')).toBe('/admin/login?erro=expirado');
     expect(calls.filter((c) => c.url.endsWith('/callback'))).toHaveLength(0);
   });
 
   it('comes back to the sign-in page, keeping the destination, when Microsoft refuses', async () => {
     await start('?redirect=/cursos');
-    expect(await back('?error=access_denied&state=s1')).toBe('/login?erro=cancelado&redirect=%2Fcursos');
+    expect(await back('?error=access_denied&state=s1')).toBe('/admin/login?erro=cancelado&redirect=%2Fcursos');
   });
 
   it.each([
@@ -74,17 +74,17 @@ describe('Microsoft sign-in routes', () => {
   ])('turns %i %s into a message', async (status, code, error) => {
     await start();
     answer = () => json(status, { status: code });
-    expect(await back('?code=c&state=s1')).toBe(`/login?erro=${error}`);
+    expect(await back('?code=c&state=s1')).toBe(`/admin/login?erro=${error}`);
     expect(await getSessionUserId()).toBeNull();
   });
 
   it('says so when the API is down or Microsoft sign-in is off', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('x')));
-    expect(await start()).toBe('/login?erro=indisponivel');
+    expect(await start()).toBe('/admin/login?erro=indisponivel');
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => json(404)),
     );
-    expect(await start()).toBe('/login?erro=indisponivel');
+    expect(await start()).toBe('/admin/login?erro=indisponivel');
   });
 });
