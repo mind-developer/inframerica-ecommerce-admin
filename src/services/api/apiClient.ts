@@ -22,7 +22,7 @@ export async function apiRequest<T>(
     method = 'GET',
     body,
     token,
-  }: { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown; token?: string } = {},
+  }: { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown; token?: string } = {},
 ): Promise<ApiResponse<T>> {
   let res: Response;
   try {

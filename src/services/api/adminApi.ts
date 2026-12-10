@@ -31,7 +31,7 @@ export async function adminFind<T>(path: string): Promise<T | null> {
 /** For actions: refusals become user-facing errors, `conflicts` maps the API's 409 statuses. */
 export async function adminWrite<T = unknown>(
   path: string,
-  method: 'POST' | 'PATCH' | 'DELETE',
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   { body, conflicts = {}, notFound }: { body?: unknown; conflicts?: Record<string, string>; notFound: string },
 ) {
   const token = await getApiToken();

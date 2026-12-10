@@ -1,58 +1,40 @@
+/** CMS content and store settings, from inframerica-ecommerce-api. Section patches merge there. */
 import 'server-only';
-import { siteContentSeed } from '@/mocks/siteContent';
 import type { SiteContent, SiteContentInput } from '@/types/content';
 import type { OrderSettings } from '@/types/orderSettings';
 import type { StoreSettings } from '@/types/settings';
-import { getDb } from './mock/db';
-import { latency, nowIso } from './mock/table';
+import { adminRead, adminWrite } from './api/adminApi';
 
-export async function getSiteContent(): Promise<SiteContent> {
-  await latency();
-  return structuredClone(getDb().siteContent.value);
-}
+const notFound = 'Conteúdo não encontrado';
 
-/** PATCH by section: hero and contact merge field by field; `updatedAt` is stamped here. */
+/** A write always answers the document. */
+const doc = <T>(value: T | null): T => {
+  if (!value) throw new Error('Resposta vazia da API');
+  return value;
+};
+
+export const getSiteContent = () => adminRead<SiteContent>('/admin/site-content');
+
+/** Banners go to their own route (their own permission); the other sections are merged by the API. */
 export async function updateSiteContent(patch: Partial<SiteContentInput>): Promise<SiteContent> {
-  await latency();
-  const db = getDb();
-  const current = db.siteContent.value;
-  db.siteContent.value = {
-    ...current,
-    ...patch,
-    hero: { ...current.hero, ...patch.hero },
-    contact: { ...current.contact, ...patch.contact },
-    banners: patch.banners ?? current.banners,
-    updatedAt: nowIso(),
-  };
-  return structuredClone(db.siteContent.value);
+  const { banners, ...sections } = patch;
+  let result: SiteContent | null = null;
+  if (banners)
+    result = await adminWrite<SiteContent>('/admin/site-content/banners', 'PUT', { body: { banners }, notFound });
+  if (Object.keys(sections).length || !banners)
+    result = await adminWrite<SiteContent>('/admin/site-content', 'PATCH', { body: sections, notFound });
+  return doc(result);
 }
 
-export async function resetSiteContent(): Promise<SiteContent> {
-  await latency();
-  getDb().siteContent.value = structuredClone(siteContentSeed);
-  return structuredClone(siteContentSeed);
-}
+export const resetSiteContent = async () =>
+  doc(await adminWrite<SiteContent>('/admin/site-content/reset', 'POST', { notFound }));
 
-export async function getStoreSettings(): Promise<StoreSettings> {
-  await latency();
-  return structuredClone(getDb().storeSettings.value);
-}
+export const getStoreSettings = () => adminRead<StoreSettings>('/admin/store-settings');
 
-export async function updateStoreSettings(patch: Partial<StoreSettings>): Promise<StoreSettings> {
-  await latency();
-  const db = getDb();
-  db.storeSettings.value = { ...db.storeSettings.value, ...patch };
-  return structuredClone(db.storeSettings.value);
-}
+export const updateStoreSettings = async (patch: Partial<StoreSettings>) =>
+  doc(await adminWrite<StoreSettings>('/admin/store-settings', 'PATCH', { body: patch, notFound }));
 
-export async function getOrderSettings(): Promise<OrderSettings> {
-  await latency();
-  return structuredClone(getDb().orderSettings.value);
-}
+export const getOrderSettings = () => adminRead<OrderSettings>('/admin/order-settings');
 
-export async function updateOrderSettings(patch: Partial<OrderSettings>): Promise<OrderSettings> {
-  await latency();
-  const db = getDb();
-  db.orderSettings.value = { ...db.orderSettings.value, ...patch };
-  return structuredClone(db.orderSettings.value);
-}
+export const updateOrderSettings = async (patch: Partial<OrderSettings>) =>
+  doc(await adminWrite<OrderSettings>('/admin/order-settings', 'PATCH', { body: patch, notFound }));

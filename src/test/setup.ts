@@ -38,6 +38,7 @@ vi.mock('@/services/courses.service', () => import('./mockCoursesService'));
 vi.mock('@/services/credentials.service', () => import('./mockCredentialsService'));
 vi.mock('@/services/cohorts.service', () => import('./mockCohortsService'));
 vi.mock('@/services/coupons.service', () => import('./mockCouponsService'));
+vi.mock('@/services/content.service', () => import('./mockContentService'));
 
 // jsdom has <dialog> but not its modal API.
 const dialogProto = window.HTMLDialogElement.prototype;
