@@ -10,14 +10,7 @@
 import type { Customer } from '@/types/customers';
 import type { Enrollment } from '@/types/enrollments';
 import type { Order } from '@/types/orders';
-import {
-  CSV_HEADER,
-  csvField,
-  buildSalesReportCsv,
-  syntheticReportRows,
-  syntheticTransactionId,
-  type ReportProduct,
-} from './salesReport';
+import { CSV_HEADER, csvField, buildSalesReportCsv, type ReportProduct } from './salesReport';
 
 const ORIGIN = 'https://inframerica.test';
 
@@ -69,7 +62,7 @@ const enrollment = (over: Partial<Enrollment> = {}): Enrollment => ({
   ...over,
 });
 
-/** Gera o CSV sem linhas sintéticas, para que só o que o teste passou apareça. */
+/** Gera o CSV só com o que o teste passou. */
 const build = (over: Partial<Parameters<typeof buildSalesReportCsv>[0]> = {}) =>
   buildSalesReportCsv({
     orders: [],
@@ -77,7 +70,6 @@ const build = (over: Partial<Parameters<typeof buildSalesReportCsv>[0]> = {}) =>
     coursesOfOrder: () => [],
     studentsOfOrder: () => [],
     origin: ORIGIN,
-    syntheticRows: [],
     ...over,
   });
 
@@ -336,12 +328,15 @@ describe('gerarCsvRelatorioPedidos — status, estorno e datas', () => {
     expect(l[col('Data de pagamento')]).toBe('');
   });
 
-  it('status pendente/falhou usam os rótulos de STATUS_LABEL e seguem Confirmado', () => {
-    const pend = splitCsvLine(build({ orders: [order({ status: 'pending' })] }).split('\n')[1]!);
+  it('pedido pendente ou com falha não aparece como Confirmado nem com forma de pagamento', () => {
+    const pend = splitCsvLine(build({ orders: [order({ status: 'pending', paidAt: null })] }).split('\n')[1]!);
     expect(pend[col('Status do Pagamento')]).toBe('Pendente');
-    expect(pend[col('Status do Pedido')]).toBe('Confirmado');
-    const falhou = splitCsvLine(build({ orders: [order({ status: 'failed' })] }).split('\n')[1]!);
+    expect(pend[col('Status do Pedido')]).toBe('Aguardando pagamento');
+    expect(pend[col('Forma de Pagamento')]).toBe('');
+    expect(pend[col('Meio de pagamento')]).toBe('');
+    const falhou = splitCsvLine(build({ orders: [order({ status: 'failed', paidAt: null })] }).split('\n')[1]!);
     expect(falhou[col('Status do Pagamento')]).toBe('Erro no processamento');
+    expect(falhou[col('Status do Pedido')]).toBe('Não concluído');
   });
 
   it('tipo de serviço cai para Treinamento quando ausente', () => {
@@ -365,30 +360,45 @@ describe('gerarCsvRelatorioPedidos — status, estorno e datas', () => {
 });
 
 describe('gerarCsvRelatorioPedidos — pessoa vinculada e crédito em aberto', () => {
-  it('sem alunos: crédito Não, pessoa/datas/validade vazias', () => {
-    const l = splitCsvLine(build({ orders: [order()], studentsOfOrder: () => [] }).split('\n')[1]!);
-    expect(l[col('Créditos em aberto')]).toBe('Não');
+  const avsec: ReportProduct[] = [{ id: 'cur-1', title: 'AVSEC', price: 250 }];
+  const twoSeats = order({ items: [{ courseId: 'cur-1', quantity: 2, unitPrice: 250 }] });
+
+  it('sem pessoas: crédito em aberto, pessoa e data vazias, validade 3 meses após o pagamento', () => {
+    const l = splitCsvLine(build({ orders: [twoSeats], coursesOfOrder: () => avsec }).split('\n')[1]!);
+    expect(l[col('Créditos em aberto')]).toBe('Sim');
     expect(l[col('Pessoa vinculada (nome, CPF, e-mail)')]).toBe('');
     expect(l[col('Data da vinculação')]).toBe('');
-    expect(l[col('Validade do crédito')]).toBe('');
+    expect(l[col('Validade do crédito')]).toBe('2026-06-01');
   });
 
-  it('com aluno matriculado: usa a primeira matrícula e formata o CPF', () => {
-    const l = splitCsvLine(build({ orders: [order()], studentsOfOrder: () => [enrollment()] }).split('\n')[1]!);
-    expect(l[col('Créditos em aberto')]).toBe('Não');
-    expect(l[col('Pessoa vinculada (nome, CPF, e-mail)')]).toBe('Maria Souza, 123.456.789-01, maria@tar.com.br');
-    expect(l[col('Data da vinculação')]).toBe('2026-03-02T10:00:00.000Z');
-    expect(l[col('Validade do crédito')]).toBe('12 meses');
-  });
-
-  it('qualquer matrícula pendente marca crédito em aberto', () => {
+  it('lista todas as pessoas do curso da linha, com CPF formatado', () => {
+    const students = [
+      enrollment({ linkedAt: '2026-03-02T10:00:00.000Z' }),
+      enrollment({
+        id: 'mat-2',
+        personName: 'João Lima',
+        personCpf: '98765432100',
+        personEmail: 'joao@tar.com.br',
+        linkedAt: '2026-03-03T10:00:00.000Z',
+      }),
+      enrollment({ id: 'mat-3', courseId: 'cur-9', personName: 'Outro Curso' }),
+    ];
     const l = splitCsvLine(
-      build({
-        orders: [order()],
-        studentsOfOrder: () => [enrollment(), enrollment({ id: 'mat-2', status: 'pending' })],
-      }).split('\n')[1]!,
+      build({ orders: [twoSeats], coursesOfOrder: () => avsec, studentsOfOrder: () => students }).split('\n')[1]!,
     );
-    expect(l[col('Créditos em aberto')]).toBe('Sim');
+    expect(l[col('Créditos em aberto')]).toBe('Não');
+    expect(l[col('Pessoa vinculada (nome, CPF, e-mail)')]).toBe(
+      'Maria Souza, 123.456.789-01, maria@tar.com.br | João Lima, 987.654.321-00, joao@tar.com.br',
+    );
+    expect(l[col('Data da vinculação')]).toBe('2026-03-02T10:00:00.000Z | 2026-03-03T10:00:00.000Z');
+  });
+
+  it('pedido não pago ou cancelado não tem crédito nem validade', () => {
+    const pend = splitCsvLine(build({ orders: [order({ status: 'pending', paidAt: null })] }).split('\n')[1]!);
+    expect(pend[col('Créditos em aberto')]).toBe('Não');
+    expect(pend[col('Validade do crédito')]).toBe('');
+    const canc = splitCsvLine(build({ orders: [order({ status: 'refunded' })] }).split('\n')[1]!);
+    expect(canc[col('Créditos em aberto')]).toBe('Não');
   });
 });
 
@@ -587,46 +597,8 @@ describe('gerarCsvRelatorioPedidos — valor por linha, quantidade e cupom', () 
     expect(linhas.reduce((acc, l) => acc + Number(l[col('Subtotal')]), 0)).toBe(500);
   });
 
-  /**
-   * Regressão (baixa): "Identificador da transação no meio de pagamento"
-   * reutilizava `p.referencia`, que já é o "Número do Pedido" — duas colunas
-   * semanticamente diferentes com o mesmo valor. `Pagamento` não tem campo de
-   * transação, então a coluna passou a emitir um identificador derivado do id,
-   * determinístico e explicitamente sintético.
-   */
-  it('a coluna de transação não repete o número do pedido e é determinística', () => {
+  it('sem gateway, a coluna de transação fica vazia (nada inventado)', () => {
     const l = splitCsvLine(build({ orders: [order()] }).split('\n')[1]!);
-    const txn = l[col('Identificador da transação no meio de pagamento')]!;
-    expect(l[col('Número do Pedido')]).toBe('PED-0001');
-    expect(txn).not.toBe('PED-0001');
-    expect(txn).toBe(syntheticTransactionId('pag-1'));
-    expect(txn).toMatch(/^TXN-SINT-[0-9A-Z]+$/);
-    // Ids diferentes geram transações diferentes.
-    expect(syntheticTransactionId('pag-2')).not.toBe(txn);
-  });
-});
-
-/* ---------------------------- linhas sintéticas ---------------------------- */
-
-describe('gerarLinhasSinteticas + composição final', () => {
-  it('gera 10 linhas de demonstração', () => {
-    expect(syntheticReportRows()).toHaveLength(10);
-  });
-
-  it('as linhas sintéticas entram depois dos pedidos reais e têm a largura do cabeçalho', () => {
-    const sinteticas = syntheticReportRows();
-    const csv = build({ orders: [order()], syntheticRows: sinteticas });
-    const linhas = csv.split('\n');
-    expect(linhas).toHaveLength(1 + 1 + sinteticas.length);
-    expect(splitCsvLine(linhas[1]!)[col('Número do Pedido')]).toBe('PED-0001');
-    for (const linha of linhas.slice(2)) {
-      expect(splitCsvLine(linha)).toHaveLength(CSV_HEADER.length);
-      expect(splitCsvLine(linha)[col('Número do Pedido')]).toMatch(/^SINT-\d+$/);
-    }
-  });
-
-  it('linhas sintéticas usam o mesmo `origin` recebido', () => {
-    const csv = build({ syntheticRows: syntheticReportRows() });
-    expect(csv.split('\n')[1]).toContain(`${ORIGIN}/pedidos?pedido=SINT-1000`);
+    expect(l[col('Identificador da transação no meio de pagamento')]).toBe('');
   });
 });

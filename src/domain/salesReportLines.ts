@@ -9,7 +9,6 @@ import type { Enrollment } from '@/types/enrollments';
 import type { Order } from '@/types/orders';
 import { formatDocument as formatDocumento } from '@/utils/format';
 import type { ReportProduct } from './salesReport';
-import { syntheticTransactionId } from './salesReportSynthetic';
 
 /**
  * Rateia `amount` entre as linhas proporcionalmente aos pesos (valor bruto de cada item), em centavos:
@@ -44,15 +43,33 @@ interface LineArgs {
   origin: string;
 }
 
+const ORDER_STATE: Record<Order['status'], string> = {
+  paid: 'Confirmado',
+  pending: 'Aguardando pagamento',
+  failed: 'Não concluído',
+  refunded: 'Cancelado',
+};
+
+/** Credits last 3 months from payment (domain/enrollmentRules), as a civil date. */
+const creditValidity = (paidAt: string) => {
+  const d = new Date(paidAt);
+  d.setUTCMonth(d.getUTCMonth() + 3);
+  return d.toISOString().slice(0, 10);
+};
+
 /** As colunas de uma linha de item do pedido, na ordem de `CSV_HEADER`. */
 export function orderLineCells({ p, customer, item, quantity, lineAmount, lineDiscount, students, origin }: LineArgs) {
-  const hasOpenCredit = students.some((m) => m.status === 'pending');
-  const linkedPerson = students[0];
+  const paid = p.status === 'paid';
+  const method = p.paidAt ? METODO_LABEL[p.method] : '';
+  // People of this line's course; a line without a known course takes them all.
+  const known = p.items.some((i) => i.courseId === item.id);
+  const people = known ? students.filter((m) => m.courseId === item.id) : students;
+  const hasOpenCredit = paid && people.length < quantity;
   return [
     p.reference || p.id,
     customer?.email ?? '',
     p.createdAt,
-    p.status === 'refunded' ? 'Cancelado' : 'Confirmado',
+    ORDER_STATE[p.status],
     STATUS_LABEL[p.status],
     'BRL',
     // Subtotal = valor da line antes do desconto; Total = depois.
@@ -62,14 +79,15 @@ export function orderLineCells({ p, customer, item, quantity, lineAmount, lineDi
     customer?.name ?? '',
     customer ? formatDocumento(customer.document) : '',
     customer?.phone ?? '',
-    METODO_LABEL[p.method],
+    method,
     p.couponCode ?? '',
     p.paidAt ?? '',
     item.title,
     item.price,
     quantity,
     'sapCode' in item ? (item.sapCode ?? '') : '',
-    syntheticTransactionId(p.id),
+    // Filled by the payment gateway when it is integrated; nothing is made up meanwhile.
+    '',
     p.canceledAt ?? '',
     p.cancellationReason ?? '',
     p.status === 'refunded' ? 'Sim' : 'Não',
@@ -78,15 +96,13 @@ export function orderLineCells({ p, customer, item, quantity, lineAmount, lineDi
     1,
     '',
     lineAmount,
-    METODO_LABEL[p.method],
+    method,
     `${origin}/pedidos?pedido=${p.id}`,
     customer?.billingTag ? BILLING_LABEL[customer.billingTag] : 'Pagante',
     SERVICO_LABEL[p.serviceType ?? 'training'],
     hasOpenCredit ? 'Sim' : 'Não',
-    linkedPerson
-      ? `${linkedPerson.personName}, ${formatDocumento(linkedPerson.personCpf)}, ${linkedPerson.personEmail}`
-      : '',
-    linkedPerson?.updatedAt ?? linkedPerson?.createdAt ?? '',
-    linkedPerson ? '12 meses' : '',
+    people.map((m) => `${m.personName}, ${formatDocumento(m.personCpf)}, ${m.personEmail}`).join(' | '),
+    people.map((m) => m.linkedAt ?? m.updatedAt).join(' | '),
+    paid && p.paidAt ? creditValidity(p.paidAt) : '',
   ];
 }

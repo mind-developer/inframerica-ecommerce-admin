@@ -9,6 +9,7 @@ import type { Enrollment } from '@/types/enrollments';
 import type { Order } from '@/types/orders';
 import { formatBRL } from '@/utils/format';
 import type { OrderLookups } from '../utils/orderLookups';
+import { ConfirmPaymentButton } from './ConfirmPaymentButton';
 import { DetailSection } from './DetailSection';
 import { OrderCoursesSection } from './OrderCoursesSection';
 import { OrderCustomerSection } from './OrderCustomerSection';
@@ -30,7 +31,13 @@ export function OrderDetailModal({ order, lookups, onClose, onResendEmail, onCha
   const customer = lookups.customerOf(order.customerId);
   const students = lookups.studentsOf(order);
   return (
-    <Modal open onClose={onClose} size="lg" title={`Pedido ${order.id}`} description={order.description}>
+    <Modal
+      open
+      onClose={onClose}
+      size="lg"
+      title={`Pedido ${order.reference || order.id}`}
+      description={order.description}
+    >
       <div className="space-y-5">
         <div className="flex flex-wrap items-center gap-2">
           <OrderStatusBadge status={order.status} />
@@ -64,7 +71,8 @@ export function OrderDetailModal({ order, lookups, onClose, onResendEmail, onCha
             </ul>
           )}
         </DetailSection>
-        <div className="flex justify-end border-t border-border pt-3">
+        <div className="flex justify-end gap-2 border-t border-border pt-3">
+          {order.status === 'pending' && <ConfirmPaymentButton orderId={order.id} onDone={onClose} />}
           <Button variant="destructive" disabled={order.status === 'refunded'} onClick={onCancel}>
             <Ban aria-hidden className="size-4" /> Cancelar pedido
           </Button>

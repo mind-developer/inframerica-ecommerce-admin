@@ -2,7 +2,7 @@ import { getDb, resetDb } from '@/services/mock/db';
 import { ordersService } from '@/services/orders.service';
 import { cookieJar } from '@/test/cookieJar';
 import { signInAs } from '@/test/session';
-import { cancelOrder, setStudentCohort } from './orderActions';
+import { cancelOrder, confirmPayment, setStudentCohort } from './orderActions';
 
 // Customers come from the API; here, the mock db's.
 vi.mock('@/services/customers.service', () => ({
@@ -80,5 +80,16 @@ describe('setStudentCohort', () => {
   it('refuses a cohort that no longer exists', async () => {
     getDb().enrollments.update('mat-2', { linkedAt: '2026-04-20T12:00:00Z' });
     expect(await setStudentCohort('mat-2', 'nope', 'troca')).toEqual({ ok: false, error: 'Turma não encontrada.' });
+  });
+});
+
+describe('confirmPayment', () => {
+  it('confirms a pending order and stamps the payment date', async () => {
+    expect((await confirmPayment('pag-4')).ok).toBe(true);
+    expect(await ordersService.get('pag-4')).toMatchObject({ status: 'paid', paidAt: NOW.toISOString() });
+  });
+
+  it('only for pending orders', async () => {
+    expect(await confirmPayment('pag-7')).toEqual({ ok: false, error: 'Este pedido não está aguardando pagamento.' });
   });
 });

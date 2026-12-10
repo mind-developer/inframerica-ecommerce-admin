@@ -65,3 +65,14 @@ export async function setStudentCohort(
   }
   return adminMutation('orders', ['enrollments'], () => setEnrollmentCohort(enrollmentId, cohortId, 'orders'));
 }
+
+/**
+ * Confirms a pending payment by hand: stands in for the payment gateway until it is integrated.
+ * The API refuses an order that isn't pending.
+ */
+export async function confirmPayment(orderId: string): Promise<ActionResult<unknown>> {
+  const order = await ordersService.get(orderId);
+  if (!order) return fail('Pedido não encontrado.');
+  if (order.status !== 'pending') return fail('Este pedido não está aguardando pagamento.');
+  return adminMutation('orders', ['orders', 'enrollments'], () => ordersService.setStatus(orderId, 'paid'));
+}

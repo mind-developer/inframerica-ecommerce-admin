@@ -63,9 +63,7 @@ export interface ReportProduct {
   sapCode?: string;
 }
 
-export { syntheticReportRows, syntheticTransactionId } from './salesReportSynthetic';
 import { orderLineCells, prorate } from './salesReportLines';
-import { syntheticReportRows } from './salesReportSynthetic';
 
 export { prorate } from './salesReportLines';
 
@@ -77,17 +75,15 @@ export interface SalesReportArgs {
   studentsOfOrder: (p: Order) => Enrollment[];
   /** `window.location.origin` — recebido de fora para manter a função pura. */
   origin: string;
-  syntheticRows: ReturnType<typeof syntheticReportRows>;
 }
 
-/** Monta o conteúdo completo do CSV (cabeçalho + pedidos + linhas sintéticas). */
+/** Monta o conteúdo completo do CSV (cabeçalho + uma linha por item de pedido). */
 export function buildSalesReportCsv({
   orders,
   customerOf,
   coursesOfOrder,
   studentsOfOrder,
   origin,
-  syntheticRows,
 }: SalesReportArgs): string {
   const orderLines: string[] = [];
 
@@ -141,48 +137,5 @@ export function buildSalesReportCsv({
     });
   });
 
-  const extraLines = syntheticRows.map((l) =>
-    [
-      l.numero,
-      l.email,
-      l.data,
-      l.statusPedido,
-      l.statusPagamento,
-      'BRL',
-      l.subtotal,
-      l.desconto,
-      l.total,
-      l.nomeComprador,
-      l.document,
-      l.phone,
-      l.method,
-      l.cupom,
-      l.dataPagamento,
-      l.produto,
-      l.valorProduto,
-      l.quantity,
-      l.sku,
-      l.transacaoId,
-      l.canceledAt,
-      l.cancellationReason,
-      l.estorno,
-      l.dataEstorno,
-      l.taxas,
-      l.parcelas,
-      l.juros,
-      l.totalLiquido,
-      l.method,
-      `${origin}/pedidos?pedido=${l.numero}`,
-      l.tipoCliente,
-      l.serviceType,
-      l.creditoAberto,
-      l.pessoaVinculada,
-      l.dataVinculacao,
-      l.validadeCredito,
-    ]
-      .map(csvField)
-      .join(';'),
-  );
-
-  return [CSV_HEADER.join(';'), ...orderLines, ...extraLines].join('\n');
+  return [CSV_HEADER.join(';'), ...orderLines].join('\n');
 }
