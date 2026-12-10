@@ -5,7 +5,7 @@ import type { orderTotals } from '../utils/orderFilters';
 export function OrderKpis({ totals }: { totals: ReturnType<typeof orderTotals> }) {
   const items = [
     { label: 'Pedidos', value: String(totals.count) },
-    { label: 'Valor bruto', value: formatBRL(totals.gross) },
+    { label: 'Valor líquido', value: formatBRL(totals.gross) },
     { label: 'Recebido', value: formatBRL(totals.received) },
     { label: 'A receber', value: formatBRL(totals.receivable) },
   ];

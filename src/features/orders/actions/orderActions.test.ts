@@ -1,8 +1,13 @@
-import { ordersService } from '@/services/commerce.service';
 import { getDb, resetDb } from '@/services/mock/db';
+import { ordersService } from '@/services/orders.service';
 import { cookieJar } from '@/test/cookieJar';
 import { signInAs } from '@/test/session';
 import { cancelOrder, setStudentCohort } from './orderActions';
+
+// Customers come from the API; here, the mock db's.
+vi.mock('@/services/customers.service', () => ({
+  getCustomer: async (id: string) => getDb().customers.find(id),
+}));
 
 const NOW = new Date('2026-04-25T12:00:00Z');
 

@@ -1,7 +1,7 @@
 'use server';
 
 import { adminMutation } from '@/features/auth/server';
-import { ordersService, paymentLinksService } from '@/services/commerce.service';
+import { paymentLinksService } from '@/services/commerce.service';
 import type { ActionResult } from '@/types/common';
 import type { PaymentLink } from '@/types/paymentLinks';
 import { paymentLinkSchema, type PaymentLinkFormValues } from '../schemas/paymentLinkSchema';
@@ -30,25 +30,14 @@ export async function sendPaymentLink(id: string): Promise<ActionResult<PaymentL
   );
 }
 
-/** Confirms the payment and registers it as a paid order (PIX), like the prototype. */
+/**
+ * Confirms the payment of a link. Orders now live in the API and are opened by the store's checkout;
+ * registering a link as an order waits for payment links in the API (with the gateway).
+ */
 export async function markPaymentLinkPaid(id: string): Promise<ActionResult<PaymentLink>> {
-  return adminMutation('payment_links', ['payment-links', 'orders'], async () => {
-    const paidAt = new Date().toISOString();
-    const link = await paymentLinksService.update(id, { status: 'paid', paidAt });
-    if (link.customerId) {
-      await ordersService.create({
-        customerId: link.customerId,
-        description: link.description,
-        amount: link.amount,
-        method: 'pix',
-        status: 'paid',
-        reference: `LINK-${link.id.slice(4, 12)}`,
-        paidAt,
-        items: [],
-      });
-    }
-    return link;
-  });
+  return adminMutation('payment_links', ['payment-links'], () =>
+    paymentLinksService.update(id, { status: 'paid', paidAt: new Date().toISOString() }),
+  );
 }
 
 export async function deletePaymentLink(id: string): Promise<ActionResult<unknown>> {

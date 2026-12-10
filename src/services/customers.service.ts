@@ -1,4 +1,4 @@
-/** Real customers, from inframerica-ecommerce-api. Orders, coupons and the dashboard still use the mock ones. */
+/** Customers, from inframerica-ecommerce-api. */
 import 'server-only';
 import type { Customer, CustomerInput, BillingTag } from '@/types/customers';
 import type { Page } from '@/types/common';
@@ -20,6 +20,16 @@ export function listCustomers({ q, tag, page }: { q: string; tag: BillingTag | n
 }
 
 /** Customers to pick from in a select (the newest 100; the API caps a page there). */
+/** Every customer, page by page (the API answers at most 100 a page): for orders, the dashboard and payment links. */
+export async function listAllCustomers(): Promise<Customer[]> {
+  const all: Customer[] = [];
+  for (let page = 1; ; page += 1) {
+    const r = await adminRead<Page<Customer>>(`/admin/customers?pageSize=100&page=${page}`);
+    all.push(...r.items);
+    if (r.page < page || all.length >= r.total || r.items.length === 0) return all;
+  }
+}
+
 export const listCustomerOptions = async () => (await adminRead<Page<Customer>>('/admin/customers?pageSize=100')).items;
 
 /** One customer, for `?id=` links that may point off the current page. */

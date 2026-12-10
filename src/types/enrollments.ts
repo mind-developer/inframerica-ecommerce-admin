@@ -9,6 +9,9 @@ export type EnrollmentStatus = 'pending' | 'enrolled' | 'in_progress' | 'complet
  */
 export interface Enrollment {
   id: Id;
+  /** The order this seat belongs to (API); missing in old mock rows. */
+  orderId?: Id;
+  customerId?: Id;
   personId: Id;
   personName: string;
   personCpf: string;

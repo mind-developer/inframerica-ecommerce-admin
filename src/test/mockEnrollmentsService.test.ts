@@ -1,12 +1,12 @@
 import { enrollmentsSeed } from '@/mocks/enrollments';
-import { getDb, resetDb } from './mock/db';
+import { getDb, resetDb } from '@/services/mock/db';
 import {
   createEnrollment,
   listEnrollments,
   listEnrollmentsByCohort,
   setEnrollmentCohort,
   updateEnrollmentStatus,
-} from './enrollments.service';
+} from './mockEnrollmentsService';
 
 beforeEach(() => {
   resetDb();

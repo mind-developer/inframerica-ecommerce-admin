@@ -1,7 +1,6 @@
 import 'server-only';
 import type { Concessionaire } from '@/types/concessionaires';
 import type { Customer, CustomerInput } from '@/types/customers';
-import type { Order, OrderInput } from '@/types/orders';
 import type { PaymentLink, PaymentLinkInput } from '@/types/paymentLinks';
 import { createCrudService } from './mock/crud';
 import { getDb } from './mock/db';
@@ -11,12 +10,6 @@ export const customersService = createCrudService<Customer, CustomerInput>(
   () => getDb().customers,
   (input) => ({ ...input, createdAt: nowIso().slice(0, 10) }),
   'cli',
-);
-
-export const ordersService = createCrudService<Order, OrderInput>(
-  () => getDb().orders,
-  (input) => ({ ...input, createdAt: nowIso() }),
-  'pag',
 );
 
 const PAY_BASE = 'https://pay.inframerica.aero/pay';

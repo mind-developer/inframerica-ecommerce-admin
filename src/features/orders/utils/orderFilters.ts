@@ -74,7 +74,7 @@ export function filterOrders(orders: Order[], f: OrderFilters, ctx: FilterContex
   });
 }
 
-/** KPI cards. "Valor bruto" sums `amount`, which the report reads as net (prototype pending item 7). */
+/** KPI cards. "Valor líquido" sums `amount`, the net total after discounts (ADR-0006). */
 export const orderTotals = (orders: Order[]) => ({
   count: orders.length,
   gross: orders.reduce((s, o) => s + o.amount, 0),

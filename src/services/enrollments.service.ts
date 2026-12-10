@@ -1,63 +1,31 @@
+/** Students ("matrículas"), from inframerica-ecommerce-api: the seats of the orders that have a person. */
 import 'server-only';
 import type { Id } from '@/types/common';
 import type { Enrollment, EnrollmentStatus } from '@/types/enrollments';
-import { getDb } from './mock/db';
-import { latency, newId, nowIso } from './mock/table';
+import { adminRead, adminWrite } from './api/adminApi';
 
-export type EnrollmentInput = Omit<Enrollment, 'id' | 'createdAt' | 'updatedAt' | 'completedAt' | 'linkedAt'>;
+const notFound = 'Matrícula não encontrada';
 
-const table = () => getDb().enrollments;
-
-const mustFind = (id: Id) => {
-  const row = table().find(id);
-  if (!row) throw new Error(`Matrícula ${id} não encontrada`);
-  return row;
+const row = (e: Enrollment | null): Enrollment => {
+  if (!e) throw new Error('Resposta vazia da API');
+  return e;
 };
 
-export async function listEnrollments(): Promise<Enrollment[]> {
-  await latency();
-  return table().all();
-}
+export const listEnrollments = () => adminRead<Enrollment[]>('/admin/enrollments');
 
 /** Students of a cohort, by name. */
-export async function listEnrollmentsByCohort(cohortId: Id): Promise<Enrollment[]> {
-  await latency();
-  return table()
-    .all()
-    .filter((e) => e.cohortId === cohortId)
-    .sort((a, b) => a.personName.localeCompare(b.personName, 'pt-BR'));
-}
+export const listEnrollmentsByCohort = (cohortId: Id) =>
+  adminRead<Enrollment[]>(`/admin/enrollments?cohortId=${encodeURIComponent(cohortId)}`);
 
-export async function createEnrollment(input: EnrollmentInput): Promise<Enrollment> {
-  await latency();
-  const now = nowIso();
-  return table().insert({
-    ...input,
-    id: newId('mat'),
-    linkedAt: input.cohortId ? now : null,
-    completedAt: null,
-    createdAt: now,
-    updatedAt: now,
-  });
-}
+/** Moves the student through the course. Completion is stamped by the API (it enables the certificate). */
+export const updateEnrollmentStatus = async (id: Id, status: EnrollmentStatus) =>
+  row(await adminWrite<Enrollment>(`/admin/enrollments/${id}/status`, 'PATCH', { body: { status }, notFound }));
 
-/** Moves the enrollment through its life cycle. Completion is stamped here (it enables the certificate). */
-export async function updateEnrollmentStatus(id: Id, status: EnrollmentStatus): Promise<Enrollment> {
-  await latency();
-  const current = mustFind(id);
-  return table().update(id, {
-    status,
-    completedAt: status === 'completed' ? (current.completedAt ?? nowIso()) : null,
-    updatedAt: nowIso(),
-  });
-}
-
-/** Links (or, with null, unlinks) the person to a cohort. Linking promotes pending → enrolled. */
-export async function setEnrollmentCohort(id: Id, cohortId: Id | null): Promise<Enrollment> {
-  await latency();
-  const current = mustFind(id);
-  const status: EnrollmentStatus =
-    cohortId === null ? 'pending' : current.status === 'pending' ? 'enrolled' : current.status;
-  const linkedAt = cohortId === null ? null : cohortId === current.cohortId ? current.linkedAt : nowIso();
-  return table().update(id, { cohortId, status, linkedAt, updatedAt: nowIso() });
+/**
+ * Links (or, with null, unlinks) the student to a cohort. `from` picks the screen's permission:
+ * the cohorts screen or the orders screen. The API applies the 15-day rule and the cohort's room.
+ */
+export async function setEnrollmentCohort(id: Id, cohortId: Id | null, from: 'cohorts' | 'orders' = 'cohorts') {
+  const path = from === 'orders' ? `/admin/orders/enrollments/${id}/cohort` : `/admin/enrollments/${id}/cohort`;
+  return row(await adminWrite<Enrollment>(path, 'PATCH', { body: { cohortId }, notFound }));
 }

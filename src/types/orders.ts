@@ -15,11 +15,12 @@ export interface OrderItem {
 export interface Order {
   id: Id;
   customerId: string;
+  /** The buyer's name at read time, from the API. */
+  customerName?: string;
   description: string;
-  /**
-   * Order amount in BRL. ASSUMPTION (prototype pending item 7): read as the NET amount (after discount) by
-   * the sales report; the orders KPI labels the same sum "Valor bruto". Decide with the API contract.
-   */
+  /** Before the discount; `amount` is the net total (ADR-0006). */
+  subtotal?: number;
+  /** Net amount in BRL (after the discount): what is billed and what the reports sum (ADR-0006). */
   amount: number;
   method: PaymentMethod;
   status: OrderStatus;

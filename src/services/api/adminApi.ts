@@ -36,10 +36,12 @@ export async function adminWrite<T = unknown>(
 ) {
   const token = await getApiToken();
   if (!token) throw new Error(EXPIRED);
-  const r = await apiRequest<T & { status?: string }>(path, { method, body, token });
+  const r = await apiRequest<T & { status?: string; reason?: string }>(path, { method, body, token });
   if (r.status === 401) throw new Error(EXPIRED);
   if (r.status === 404) throw new Error(notFound);
   if (r.status === 403 && r.body?.status === 'forbidden') throw new Error(NOT_ALLOWED);
+  // A business rule that refuses explains itself in `reason`.
+  if (r.status === 409 && r.body?.status === 'refused' && r.body.reason) throw new Error(r.body.reason);
   if (r.status >= 400) throw new Error(conflicts[r.body?.status ?? ''] ?? 'Dados inválidos');
   return r.body;
 }

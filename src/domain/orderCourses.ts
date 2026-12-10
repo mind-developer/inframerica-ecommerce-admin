@@ -20,6 +20,7 @@ export interface MatchableCourse {
 
 /** Pedido como estas regras precisam enxergar — `Pagamento` satisfaz. */
 export interface MatchableOrder {
+  id?: string;
   customerId: string;
   description: string;
   items: { courseId: string }[];
@@ -27,6 +28,7 @@ export interface MatchableOrder {
 
 /** Matrícula como estas regras precisam enxergar — `Matricula` satisfaz. */
 export interface MatchableEnrollment {
+  orderId?: string;
   customerName: string;
   courseId: string;
 }
@@ -98,6 +100,8 @@ export const studentsOfOrder = <M extends MatchableEnrollment>(
   matriculas: M[],
   clientes: MatchableCustomer[],
 ): M[] => {
+  // From the API every seat knows its order: no guessing.
+  if (p.id && matriculas.some((m) => m.orderId)) return matriculas.filter((m) => m.orderId === p.id);
   const customer = clientes.find((c) => c.id === p.customerId);
   if (!customer) return [];
   const ids = coursesOfOrder(p, cursos).map((c) => c.id);

@@ -7,30 +7,28 @@ import { studentsOfOrder } from '@/domain/orderCourses';
 import { adminMutation } from '@/features/auth/server';
 import { cohortsService } from '@/services/cohorts.service';
 import { coursesService } from '@/services/courses.service';
-import { customersService, ordersService } from '@/services/commerce.service';
+import { getCustomer } from '@/services/customers.service';
 import { listEnrollments, setEnrollmentCohort } from '@/services/enrollments.service';
+import { ordersService } from '@/services/orders.service';
 import type { ActionResult } from '@/types/common';
 
 const fail = (error: string) => ({ ok: false as const, error });
 
 async function studentsOf(orderId: string) {
-  const [order, courses, enrollments, customers] = await Promise.all([
-    ordersService.get(orderId),
+  const order = await ordersService.get(orderId);
+  if (!order) throw new Error('Pedido não encontrado');
+  const [courses, enrollments, customer] = await Promise.all([
     coursesService.list(),
     listEnrollments(),
-    customersService.list(),
+    getCustomer(order.customerId),
   ]);
-  if (!order) throw new Error('Pedido não encontrado');
-  return {
-    order,
-    students: studentsOfOrder(order, courses, enrollments, customers),
-    customer: customers.find((c) => c.id === order.customerId),
-  };
+  const customers = customer ? [customer] : [];
+  return { order, students: studentsOfOrder(order, courses, enrollments, customers), customer };
 }
 
 /**
- * Cancels with an automatic (simulated) refund: same 7-day / training-started / paid rules as the
- * customer area, enforced here. The order's credits are withdrawn (students unlinked from cohorts).
+ * Cancels with a refund: same 7-day / training-started / paid rules as the customer area, checked here
+ * to explain the block and again by the API, which also releases the order's seats.
  */
 export async function cancelOrder(orderId: string, reason: string): Promise<ActionResult<{ email: string | null }>> {
   if (!reason.trim()) return fail('Informe a justificativa antes de confirmar.');
@@ -43,12 +41,7 @@ export async function cancelOrder(orderId: string, reason: string): Promise<Acti
   });
   if (blocked) return fail(blocked);
   return adminMutation('orders', ['orders', 'enrollments'], async () => {
-    await ordersService.update(orderId, {
-      status: 'refunded',
-      cancellationReason: reason.trim(),
-      canceledAt: new Date().toISOString(),
-    });
-    for (const m of students.filter((s) => s.cohortId !== null)) await setEnrollmentCohort(m.id, null);
+    await ordersService.setStatus(orderId, 'refunded', reason.trim());
     return { email: customer?.email ?? null };
   });
 }
@@ -70,5 +63,5 @@ export async function setStudentCohort(
     if (!cohort) return fail('Turma não encontrada.');
     if (isFull(cohort)) return fail('Esta turma não tem vagas livres.');
   }
-  return adminMutation('orders', ['enrollments'], () => setEnrollmentCohort(enrollmentId, cohortId));
+  return adminMutation('orders', ['enrollments'], () => setEnrollmentCohort(enrollmentId, cohortId, 'orders'));
 }
