@@ -49,8 +49,6 @@ const enrollment = (over: Partial<Enrollment> = {}): Enrollment => ({
   personCpf: '12345678901',
   personEmail: 'maria@tar.com.br',
   customerName: 'Transporte Aéreo Rio',
-  concessionaireId: null,
-  concessionaireName: '',
   courseId: 'cur-1',
   courseTitle: 'AVSEC',
   cohortId: 'tur-1',

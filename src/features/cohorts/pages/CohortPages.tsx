@@ -6,7 +6,7 @@ import { cohortsInSector, sectorOf } from '@/domain/sectorScope';
 import { getSectorCourses } from '@/features/courses/server';
 import { CohortPeopleView } from '../components/CohortPeopleView';
 import { CohortsView } from '../components/CohortsView';
-import { getCohorts, getConcessionaires, getEnrollments } from '../data/cohorts';
+import { getCohorts, getEnrollments } from '../data/cohorts';
 
 export function CohortsPage() {
   return (
@@ -34,12 +34,7 @@ async function CohortsContent() {
 async function CohortPeopleContent({ params }: { params: Promise<{ id: string }> }) {
   const admin = await requireScreen('cohorts');
   const { id } = await params;
-  const [cohorts, courses, enrollments, concessionaires] = await Promise.all([
-    getCohorts(),
-    getSectorCourses(admin),
-    getEnrollments(),
-    getConcessionaires(),
-  ]);
+  const [cohorts, courses, enrollments] = await Promise.all([getCohorts(), getSectorCourses(admin), getEnrollments()]);
   const cohort = cohortsInSector(cohorts, courses, sectorOf(admin)).find((c) => c.id === id);
   if (!cohort) notFound();
   const people = enrollments
@@ -50,7 +45,6 @@ async function CohortPeopleContent({ params }: { params: Promise<{ id: string }>
       cohort={cohort}
       courseTitle={courses.find((c) => c.id === cohort.courseId)?.title ?? 'Curso removido'}
       enrollments={people}
-      concessionaires={concessionaires}
     />
   );
 }

@@ -10,7 +10,6 @@ export const CACHE_TAGS = {
   orders: 'orders',
   cohorts: 'cohorts',
   enrollments: 'enrollments',
-  concessionaires: 'concessionaires',
   coupons: 'coupons',
   paymentLinks: 'payment-links',
   adminUsers: 'admin-users',

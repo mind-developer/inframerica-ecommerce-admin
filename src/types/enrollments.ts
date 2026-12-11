@@ -16,10 +16,8 @@ export interface Enrollment {
   personName: string;
   personCpf: string;
   personEmail: string;
-  /** Customer that bought the seat. Linked by name: Enrollment has no customerId yet. */
+  /** Customer (company) that bought the seat; concessionaires are customers. */
   customerName: string;
-  concessionaireId: Id | null;
-  concessionaireName: string;
   courseId: Id;
   courseTitle: string;
   /** null = seat bought without a cohort. */

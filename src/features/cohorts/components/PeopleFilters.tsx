@@ -5,22 +5,21 @@ import { Input } from '@/components/ui/Input';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Select } from '@/components/ui/Select';
 import { ENROLLMENT_STATUS_LABEL, ENROLLMENT_STATUS_ORDER } from '@/constants/labels';
-import type { Concessionaire } from '@/types/concessionaires';
 import type { EnrollmentStatus } from '@/types/enrollments';
 import type { PeopleFilterValues } from '../utils/peopleFilters';
 
 export function PeopleFilters({
   values,
-  concessionaires,
+  companies,
   onChange,
   onClear,
 }: {
   values: PeopleFilterValues;
-  concessionaires: Concessionaire[];
+  companies: { value: string; label: string }[];
   onChange: (patch: Partial<PeopleFilterValues>) => void;
   onClear: () => void;
 }) {
-  const active = Boolean(values.nome || values.cpf || values.cessionaria || values.status);
+  const active = Boolean(values.nome || values.cpf || values.empresa || values.status);
   return (
     <FilterBox active={active} onClear={onClear}>
       <SearchInput
@@ -38,13 +37,10 @@ export function PeopleFilters({
         className="font-mono"
       />
       <Select
-        aria-label="Cessionária"
-        value={values.cessionaria ?? ''}
-        onChange={(e) => onChange({ cessionaria: e.target.value || null })}
-        options={[
-          { value: '', label: 'Todas as cessionárias' },
-          ...concessionaires.map((c) => ({ value: c.id, label: c.name })),
-        ]}
+        aria-label="Empresa"
+        value={values.empresa ?? ''}
+        onChange={(e) => onChange({ empresa: e.target.value || null })}
+        options={[{ value: '', label: 'Todas as empresas' }, ...companies]}
       />
       <Select
         aria-label="Status"

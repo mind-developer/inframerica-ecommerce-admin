@@ -29,7 +29,7 @@ export function EnrollmentRow({
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">{m.personName}</p>
         <p className="truncate text-[11px] text-muted-foreground">
-          CPF {formatDocument(m.personCpf)} · {m.concessionaireName}
+          CPF {formatDocument(m.personCpf)} · {m.customerName}
         </p>
         <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
           <Mail aria-hidden className="size-3 shrink-0" /> {m.personEmail}

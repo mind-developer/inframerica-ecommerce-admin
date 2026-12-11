@@ -1,7 +1,6 @@
 import 'server-only';
 import { DEFAULT_ORDER_SETTINGS } from '@/mocks/adminCredentials';
 import { cohortsSeed } from '@/mocks/cohorts';
-import { concessionairesSeed } from '@/mocks/concessionaires';
 import { couponsSeed } from '@/mocks/coupons';
 import { coursesSeed } from '@/mocks/courses';
 import { credentialsSeed } from '@/mocks/credentials';
@@ -21,7 +20,6 @@ const createDb = () => ({
   orders: new MockTable(ordersSeed),
   cohorts: new MockTable(cohortsSeed),
   paymentLinks: new MockTable(paymentLinksSeed),
-  concessionaires: new MockTable(concessionairesSeed),
   enrollments: new MockTable(enrollmentsSeed),
   siteContent: { value: structuredClone(siteContentSeed) },
   storeSettings: { value: structuredClone(storeSettingsSeed) },

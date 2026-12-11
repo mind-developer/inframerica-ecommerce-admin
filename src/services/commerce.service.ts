@@ -1,5 +1,4 @@
 import 'server-only';
-import type { Concessionaire } from '@/types/concessionaires';
 import type { Customer, CustomerInput } from '@/types/customers';
 import type { PaymentLink, PaymentLinkInput } from '@/types/paymentLinks';
 import { createCrudService } from './mock/crud';
@@ -27,8 +26,3 @@ export const paymentLinksService = {
     return getDb().paymentLinks.insert({ ...input, id, url: `${PAY_BASE}/${id.slice(4)}`, createdAt: nowIso() });
   },
 };
-
-export async function listConcessionaires(): Promise<Concessionaire[]> {
-  await latency();
-  return getDb().concessionaires.all();
-}
