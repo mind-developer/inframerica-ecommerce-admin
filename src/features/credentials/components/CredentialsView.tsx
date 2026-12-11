@@ -37,7 +37,6 @@ export function CredentialsView({
   return (
     <>
       <PageHeader
-        soon
         title="Credenciais"
         subtitle={`${credentials.length} credenciais cadastradas · cada uma habilita um ou mais setores`}
         actions={
