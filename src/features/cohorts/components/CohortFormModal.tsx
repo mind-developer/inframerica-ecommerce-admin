@@ -17,6 +17,10 @@ const toValues = ({ id: _id, takenSeats: _taken, ...c }: Cohort): CohortFormValu
   emailTemplate: c.emailTemplate ?? '',
 });
 
+/** The placeholders the API fills when it mails a person placed in the cohort. */
+const TEMPLATE_HELP =
+  'Enviado a cada pessoa vinculada à turma. Use {{nome}}, {{curso}}, {{data}}, {{horario}}, {{local}}, {{ponto_encontro}} e {{materiais}}. Em branco, vai um texto padrão.';
+
 export function CohortFormModal({
   cohort,
   courses,
@@ -90,6 +94,7 @@ export function CohortFormModal({
             label="Modelo de e-mail aos participantes"
             rows={5}
             placeholder="Olá {{nome}}, sua turma de {{curso}} inicia em {{data}}…"
+            help={TEMPLATE_HELP}
           />
         )}
       </form.AppField>
