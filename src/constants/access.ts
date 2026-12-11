@@ -16,7 +16,9 @@ export const SCREENS = [
   { resource: 'content', label: 'Conteúdo do Site', href: '/conteudo' },
   { resource: 'banners', label: 'Banner', href: '/banners' },
   { resource: 'settings', label: 'Configurações', href: '/configuracoes' },
-] as const satisfies { resource: string; label: string; href: Route; exact?: boolean }[];
+  /** Read only: the log is written by the API, nobody edits it. */
+  { resource: 'audit', label: 'Auditoria', href: '/auditoria', readOnly: true },
+] as const satisfies { resource: string; label: string; href: Route; exact?: boolean; readOnly?: boolean }[];
 
 export type Resource = (typeof SCREENS)[number]['resource'];
 export type AccessAction = 'read' | 'manage';

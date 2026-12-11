@@ -62,6 +62,10 @@ Enforced by ESLint (`pnpm lint` fails):
 - Never call `cookies()`/`connection()` inside `'use cache'`. Every page renders `requireAdmin()` + data inside `<Suspense>`; the build fails otherwise (blocking route).
 - The mock store is per process: edits here don't reach the storefront's mock until both talk to the API. The revalidate webhook is wired for when they do.
 
+## Audit
+
+`/auditoria` (permission `audit.read`, read only: no "Ações" column in the permission matrix) lists what the API logged. Nothing in the panel writes to it: any new admin route behind `@Can` is logged by the API on its own. When adding one, give it a label in `features/audit/utils/auditAction.ts`, or it shows as "verb + screen".
+
 ## Hard rules
 
 1. **Every action re-checks the session and the tab's `manage` permission** (`adminMutation(resource, ...)`), every page calls `requireScreen(resource)`; the proxy is only an optimistic redirect. A new tab needs an entry in `constants/access.ts` and in the API's `access/catalog.ts`. On a read-only tab `Button` (accent, destructive, submit) and `IconButton` hide themselves; mark `safeInReadOnly` what changes nothing.

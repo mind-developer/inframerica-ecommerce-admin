@@ -31,7 +31,9 @@ export function PermissionMatrix({
           </tr>
         </THead>
         <TBody>
-          {SCREENS.map(({ resource, label }) => {
+          {SCREENS.map((screen) => {
+            const { resource, label } = screen;
+            const readOnly = 'readOnly' in screen;
             const read = has(`${resource}.read`);
             const manage = has(`${resource}.manage`);
             return (
@@ -48,14 +50,18 @@ export function PermissionMatrix({
                   />
                 </TD>
                 <TD className="text-center">
-                  <input
-                    type="checkbox"
-                    aria-label={`Ações em ${label}`}
-                    checked={manage}
-                    disabled={!read || !held.includes(`${resource}.manage`)}
-                    onChange={(e) => setManage(resource, e.target.checked)}
-                    className="size-4 accent-primary"
-                  />
+                  {readOnly ? (
+                    <span className="text-muted-foreground">—</span>
+                  ) : (
+                    <input
+                      type="checkbox"
+                      aria-label={`Ações em ${label}`}
+                      checked={manage}
+                      disabled={!read || !held.includes(`${resource}.manage`)}
+                      onChange={(e) => setManage(resource, e.target.checked)}
+                      className="size-4 accent-primary"
+                    />
+                  )}
                 </TD>
                 <TD className="text-sm text-muted-foreground">
                   {manage ? 'Com ações' : read ? 'Só leitura' : 'Sem acesso'}

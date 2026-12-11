@@ -4,6 +4,7 @@ import {
   CalendarDays,
   FileText,
   GraduationCap,
+  History,
   Image,
   KeyRound,
   LayoutDashboard,
@@ -38,4 +39,5 @@ export const NAV_ITEMS: {
   { href: '/conteudo', label: 'Conteúdo do Site', Icon: FileText, soon: true },
   { href: '/banners', label: 'Banner', Icon: Image, soon: true },
   { href: '/configuracoes', label: 'Configurações', Icon: Settings, soon: true },
+  { href: '/auditoria', label: 'Auditoria', Icon: History },
 ];
