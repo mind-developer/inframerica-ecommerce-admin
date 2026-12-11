@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { coursesSeed } from '@/mocks/courses';
 import { CourseRow } from './CourseRow';
@@ -38,6 +38,14 @@ describe('CourseRow', () => {
 
   it('marks a course with no seats left as sold out (#68)', () => {
     row({ spotsLeft: 0 });
+    expect(screen.getByText('Esgotado')).toBeInTheDocument();
+  });
+
+  it('goes by the seats of the open cohorts when there are any', () => {
+    row({ spotsLeft: 0, spotsAvailable: 4 });
+    expect(screen.queryByText('Esgotado')).not.toBeInTheDocument();
+    cleanup();
+    row({ spotsLeft: 30, spotsAvailable: 0 });
     expect(screen.getByText('Esgotado')).toBeInTheDocument();
   });
 });

@@ -6,6 +6,9 @@ import { MODALITY_LABEL } from '@/constants/labels';
 import type { Modality } from '@/types/catalog';
 import { emptyCourse } from '../schemas/courseSchema';
 
+const SPOTS_HELP =
+  'Com turmas abertas, a loja calcula as vagas pelas turmas. Este número vale só para venda sob demanda.';
+
 export const CourseOfferTab = withForm({
   defaultValues: emptyCourse,
   render: function Render({ form }) {
@@ -62,7 +65,9 @@ export const CourseOfferTab = withForm({
           <form.AppField name="nextDate">
             {(f) => <f.TextField label="Próxima data" placeholder="12/05/2026" />}
           </form.AppField>
-          <form.AppField name="spotsLeft">{(f) => <f.NumberField label="Vagas restantes" min={0} />}</form.AppField>
+          <form.AppField name="spotsLeft">
+            {(f) => <f.NumberField label="Vagas (sem turma aberta)" min={0} help={SPOTS_HELP} />}
+          </form.AppField>
           <form.AppField name="minPerPurchase">
             {(f) => <f.NumberField label="Mínimo de vagas por compra" min={1} />}
           </form.AppField>

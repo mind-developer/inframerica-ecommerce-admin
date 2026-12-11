@@ -39,7 +39,10 @@ export interface Course {
   /** Seats one purchase may take at most; null = no limit (#67). */
   maxPerPurchase: number | null;
   nextDate: string;
+  /** Typed in the form; the store uses it only while the course has no open cohort ahead. */
   spotsLeft: number;
+  /** What the store sells, from the open cohorts (API); null = no open cohort, `spotsLeft` stands. */
+  spotsAvailable?: number | null;
   /** Stable public path (`/images/courses/…`), never a bundler-hashed URL. */
   imageUrl: string;
   students: number;
