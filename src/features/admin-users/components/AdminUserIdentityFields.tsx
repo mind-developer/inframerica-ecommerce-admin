@@ -1,5 +1,6 @@
 'use client';
 
+import { PASSWORD_HELP } from '@/domain/passwordPolicy';
 import { withForm } from '@/components/ui/form';
 import type { LoginMethods } from '@/types/auth';
 import { emptyAdminUser } from '../schemas/adminUserSchema';
@@ -34,6 +35,7 @@ export const AdminUserIdentityFields = withForm({
                       : 'Senha provisória'
                 }
                 type="password"
+                help={PASSWORD_HELP}
                 autoComplete="new-password"
                 required={isNew && !methods.microsoft}
               />

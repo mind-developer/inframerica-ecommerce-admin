@@ -48,19 +48,15 @@ export async function createTargetedCoupon(
 ): Promise<ActionResult<Coupon>> {
   const parsed = targetedCouponSchema.safeParse(values);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'Dados inválidos');
-  return adminMutation(
-    'customers',
-    ['coupons'],
-    () =>
-      couponsService.create({
-        ...parsed.data,
-        description: `Cupom direcionado para ${customerName}`,
-        validUntil: null,
-        courseIds: [],
-        minimumAmount: 0,
-        active: true,
-        customerId,
-      }),
-    ['coupons'],
+  return adminMutation('customers', ['coupons'], () =>
+    couponsService.create({
+      ...parsed.data,
+      description: `Cupom direcionado para ${customerName}`,
+      validUntil: null,
+      courseIds: [],
+      minimumAmount: 0,
+      active: true,
+      customerId,
+    }),
   );
 }

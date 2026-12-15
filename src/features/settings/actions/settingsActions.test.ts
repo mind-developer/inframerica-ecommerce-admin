@@ -12,11 +12,11 @@ beforeEach(() => {
 });
 
 describe('settings actions', () => {
-  it('closes the store and tells the storefront', async () => {
+  it('closes the store; the storefront reads the switch itself, so it is not notified', async () => {
     const notify = vi.spyOn(storefront, 'notifyStorefront').mockResolvedValue(true);
     expect((await saveStoreSettings({ storeClosed: true })).ok).toBe(true);
     expect((await getStoreSettings()).storeClosed).toBe(true);
-    expect(notify).toHaveBeenCalledWith(['store-settings']);
+    expect(notify).not.toHaveBeenCalled();
   });
 
   it('rejects an empty maintenance message', async () => {

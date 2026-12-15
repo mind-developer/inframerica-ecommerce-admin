@@ -7,11 +7,11 @@ import type { OrderSettings } from '@/types/orderSettings';
 import type { StoreSettings } from '@/types/settings';
 import { storeSettingsSchema } from '../schemas/storeSettingsSchema';
 
-/** Closing or reopening the training store must reach the storefront at once. */
+/** The storefront reads the switch on every request, so there is no cache to expire there. */
 export async function saveStoreSettings(patch: Partial<StoreSettings>): Promise<ActionResult<StoreSettings>> {
   const parsed = storeSettingsSchema.partial().safeParse(patch);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? 'Dados inválidos' };
-  return adminMutation('settings', ['store-settings'], () => updateStoreSettings(parsed.data), ['store-settings']);
+  return adminMutation('settings', ['store-settings'], () => updateStoreSettings(parsed.data));
 }
 
 export async function saveAutoCancelDays(days: number): Promise<ActionResult<OrderSettings>> {

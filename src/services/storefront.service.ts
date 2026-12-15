@@ -5,7 +5,7 @@
  */
 import 'server-only';
 
-export type StorefrontTag = 'courses' | 'credentials' | 'site-content' | 'store-settings' | 'coupons';
+export type StorefrontTag = 'courses' | 'credentials' | 'site-content';
 
 export async function notifyStorefront(tags: StorefrontTag[]): Promise<boolean> {
   const base = process.env.STOREFRONT_URL;
