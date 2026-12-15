@@ -3,10 +3,10 @@
 import { adminMutation } from '@/features/auth/server';
 import { couponsService } from '@/services/coupons.service';
 import type { ActionResult } from '@/types/common';
-import type { CouponInput } from '@/types/coupons';
+import type { CouponInput, SavedCoupon } from '@/types/coupons';
 import { couponSchema, type CouponFormValues } from '../schemas/couponSchema';
 
-export async function saveCoupon(id: string | null, values: CouponFormValues): Promise<ActionResult<unknown>> {
+export async function saveCoupon(id: string | null, values: CouponFormValues): Promise<ActionResult<SavedCoupon>> {
   const parsed = couponSchema.safeParse(values);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? 'Dados inválidos' };
   const { validUntil, customerId, ...rest } = parsed.data;

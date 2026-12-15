@@ -5,6 +5,7 @@ import { submitHandler, useAppForm } from '@/components/ui/form';
 import { toast } from '@/components/ui/toast';
 import { useServerAction } from '@/components/ui/useServerAction';
 import type { Customer } from '@/types/customers';
+import { savedCouponNotice } from '@/utils/savedCouponNotice';
 import { createTargetedCoupon } from '../actions/customerActions';
 import { emptyTargetedCoupon, targetedCouponSchema } from '../schemas/customerSchema';
 
@@ -19,14 +20,15 @@ export function TargetedCouponForm({ customer }: { customer: Customer }) {
         undefined,
         (coupon) => {
           form.reset();
-          toast(`Cupom ${coupon.code} enviado por e-mail para ${customer.email}`, undefined, 'success');
+          toast(...savedCouponNotice(coupon, `Cupom ${coupon.code} criado para ${customer.name}`));
         },
       ),
   });
   return (
     <form noValidate onSubmit={submitHandler(form)} className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Cria um cupom direcionado exclusivamente a este cliente — não fica público, é enviado por e-mail.
+        Cria um cupom direcionado exclusivamente a este cliente. Não fica público: o código é enviado para{' '}
+        {customer.email}.
       </p>
       <div className="grid grid-cols-2 gap-3">
         <form.AppField name="code">

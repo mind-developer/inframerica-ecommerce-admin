@@ -1,7 +1,7 @@
 /** Coupons, from inframerica-ecommerce-api. The API stores the code upper-case and refuses a repeated one. */
 import 'server-only';
 import type { Id } from '@/types/common';
-import type { Coupon, CouponInput } from '@/types/coupons';
+import type { Coupon, CouponInput, SavedCoupon } from '@/types/coupons';
 import { adminRead, adminWrite } from './api/adminApi';
 
 const notFound = 'Cupom não encontrado';
@@ -12,7 +12,7 @@ const conflicts = {
 };
 
 /** A write always answers the row. */
-const row = (c: Coupon | null): Coupon => {
+const row = (c: SavedCoupon | null): SavedCoupon => {
   if (!c) throw new Error('Resposta vazia da API');
   return c;
 };
@@ -22,10 +22,10 @@ export const couponsService = {
   list: () => adminRead<Coupon[]>('/admin/coupons'),
 
   create: async (input: CouponInput) =>
-    row(await adminWrite<Coupon>('/admin/coupons', 'POST', { body: input, conflicts, notFound })),
+    row(await adminWrite<SavedCoupon>('/admin/coupons', 'POST', { body: input, conflicts, notFound })),
 
   update: async (id: Id, input: CouponInput) =>
-    row(await adminWrite<Coupon>(`/admin/coupons/${id}`, 'PATCH', { body: input, conflicts, notFound })),
+    row(await adminWrite<SavedCoupon>(`/admin/coupons/${id}`, 'PATCH', { body: input, conflicts, notFound })),
 
   remove: async (id: Id) => {
     await adminWrite(`/admin/coupons/${id}`, 'DELETE', { notFound });

@@ -5,7 +5,7 @@ import { adminMutation } from '@/features/auth/server';
 import { couponsService } from '@/services/coupons.service';
 import { createPasswordLink, mailPasswordLink, removeCustomer, updateCustomer } from '@/services/customers.service';
 import type { ActionResult } from '@/types/common';
-import type { Coupon } from '@/types/coupons';
+import type { SavedCoupon } from '@/types/coupons';
 import {
   customerSchema,
   targetedCouponSchema,
@@ -40,12 +40,12 @@ export async function generatePasswordLink(id: string): Promise<ActionResult<str
   return adminMutation('customers', [], () => createPasswordLink(id));
 }
 
-/** Creates a coupon only this customer can use (the e-mail is simulated). The API refuses a repeated code. */
+/** Creates a coupon only this customer can use; the API mails it to them and refuses a repeated code. */
 export async function createTargetedCoupon(
   customerId: string,
   customerName: string,
   values: TargetedCouponValues,
-): Promise<ActionResult<Coupon>> {
+): Promise<ActionResult<SavedCoupon>> {
   const parsed = targetedCouponSchema.safeParse(values);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'Dados inválidos');
   return adminMutation('customers', ['coupons'], () =>

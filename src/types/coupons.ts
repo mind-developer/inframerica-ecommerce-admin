@@ -23,4 +23,7 @@ export interface Coupon {
   customerId?: Id | null;
 }
 
+/** A saved coupon. `emailSent` comes only when the save mailed the coupon's customer (or tried to). */
+export type SavedCoupon = Coupon & { emailSent?: boolean };
+
 export type CouponInput = Omit<Coupon, 'id' | 'createdAt' | 'uses'>;

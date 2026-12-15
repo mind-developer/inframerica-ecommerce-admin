@@ -2,10 +2,12 @@
 
 import { useAppForm } from '@/components/ui/form';
 import { FormModal } from '@/components/ui/form/FormModal';
+import { toast } from '@/components/ui/toast';
 import { useServerAction } from '@/components/ui/useServerAction';
 import type { Course } from '@/types/catalog';
 import type { Coupon } from '@/types/coupons';
 import type { Customer } from '@/types/customers';
+import { savedCouponNotice } from '@/utils/savedCouponNotice';
 import { CouponDiscountFields } from './CouponDiscountFields';
 import { CouponScopeFields } from './CouponScopeFields';
 import { saveCoupon } from '../actions/couponActions';
@@ -40,7 +42,14 @@ export function CouponFormModal({
     defaultValues: coupon ? toValues(coupon) : emptyCoupon,
     validators: { onSubmit: couponSchema },
     onSubmit: ({ value }) =>
-      run(() => saveCoupon(coupon?.id ?? null, value), coupon ? 'Cupom atualizado' : 'Cupom criado', onClose),
+      run(
+        () => saveCoupon(coupon?.id ?? null, value),
+        undefined,
+        (saved) => {
+          toast(...savedCouponNotice(saved, coupon ? 'Cupom atualizado' : 'Cupom criado'));
+          onClose();
+        },
+      ),
   });
   return (
     <FormModal

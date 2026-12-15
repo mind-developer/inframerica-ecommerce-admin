@@ -31,7 +31,7 @@ export const CouponScopeFields = withForm({
                 { value: '', label: 'Nenhum — público' },
                 ...customers.map((c) => ({ value: c.id, label: c.name })),
               ]}
-              help="Quando selecionado, o cupom vale só para este cliente e não é anunciado publicamente."
+              help="Quando selecionado, o cupom vale só para este cliente, que recebe o código por e-mail."
             />
           )}
         </form.AppField>
