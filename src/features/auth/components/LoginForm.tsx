@@ -1,6 +1,5 @@
 'use client';
 
-import { Mail } from 'lucide-react';
 import { useQueryState } from 'nuqs';
 import { useState } from 'react';
 import { ErrorMessage } from '@/components/ui/Field';
@@ -26,7 +25,7 @@ export function LoginForm() {
         className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2"
       />
       <form.AppField name="email">
-        {(f) => <f.TextField type="email" placeholder="Email" icon={Mail} autoComplete="username" />}
+        {(f) => <f.TextField type="email" placeholder="Email" autoComplete="username" />}
       </form.AppField>
       <form.AppField name="password">
         {(f) => <f.TextField type="password" placeholder="Senha" autoComplete="current-password" />}

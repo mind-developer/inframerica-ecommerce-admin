@@ -1,6 +1,6 @@
 'use client';
 
-import { Eye, EyeOff, type LucideIcon } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useState, type HTMLAttributes, type HTMLInputTypeAttribute, type ReactNode } from 'react';
 import { cn } from '@/utils/cn';
 import { firstError } from '@/utils/formErrors';
@@ -14,7 +14,6 @@ export interface TextFieldProps {
   placeholder?: string;
   required?: boolean;
   help?: ReactNode;
-  icon?: LucideIcon;
   autoComplete?: string;
   inputMode?: HTMLAttributes<HTMLInputElement>['inputMode'];
   inputClassName?: string;
@@ -25,7 +24,6 @@ export interface TextFieldProps {
 export function TextField({
   label,
   type = 'text',
-  icon: Icon,
   onBlur,
   inputClassName,
   className,
@@ -42,7 +40,6 @@ export function TextField({
   return (
     <Field id={id} label={label} required={required} error={error} help={help} className={className}>
       <div className="relative">
-        {Icon && <Icon aria-hidden className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />}
         <input
           id={id}
           name={field.name}
@@ -57,7 +54,7 @@ export function TextField({
           aria-describedby={error ? `${id}-error` : undefined}
           aria-label={typeof label === 'string' ? undefined : rest.placeholder}
           required={required}
-          className={cn(controlStyles, Icon && 'pl-10', canReveal && 'pr-10', inputClassName)}
+          className={cn(controlStyles, canReveal && 'pr-10', inputClassName)}
           {...rest}
         />
         {canReveal && <RevealButton revealed={revealed} onToggle={() => setRevealed(!revealed)} />}
